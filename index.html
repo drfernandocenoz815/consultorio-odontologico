@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consultorio Odontológico Dr. Fernando Cenoz (MP 815) — Gestión Clínica Integral</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --navy-primary: #061952;
+      --navy-dark: #041038;
+      --navy-accent: #1d4ed8;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+    }
+    .tooth-face {
+      cursor: pointer;
+      transition: fill 0.15s ease, opacity 0.15s ease;
+    }
+    .tooth-face:hover {
+      opacity: 0.82;
+    }
+    .sidebar-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #print-receipt-area {
+        display: block !important;
+        position: static !important;
+        box-shadow: none !important;
+        border: none !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- BARRA SUPERIOR MÓVIL -->
+  <header class="lg:hidden no-print bg-[#061952] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-full bg-white flex items-center justify-center p-1 shadow">
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <path d="M22,42 C18,22 36,16 50,27 C64,16 82,22 78,42 C75,58 70,75 63,82 C58,86 55,68 50,68 C45,68 42,86 37,82 C30,75 25,58 22,42 Z" fill="none" stroke="#061952" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M29,39 C29,28 38,25 46,30" fill="none" stroke="#061952" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm font-bold leading-tight">Dr. Fernando Cenoz</h1>
+        <p class="text-[11px] text-blue-200">MP 815 • Mercedes, Corrientes</p>
+      </div>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20">
+      <i class="fas fa-bars text-lg"></i>
+    </button>
+  </header>
+
+  <div class="flex min-h-screen">
+    <!-- BARRA LATERAL FIJA -->
+    <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 w-72 bg-[#061952] text-white flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-2xl">
+      <div class="p-5 overflow-y-auto sidebar-scroll space-y-5">
+        <!-- Identidad Institucional -->
+        <div class="flex items-center justify-between border-b border-white/15 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center p-1.5 shadow-md shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M22,42 C18,22 36,16 50,27 C64,16 82,22 78,42 C75,58 70,75 63,82 C58,86 55,68 50,68 C45,68 42,86 37,82 C30,75 25,58 22,42 Z" fill="none" stroke="#061952" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M29,39 C29,28 38,25 46,30" fill="none" stroke="#061952" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M35,62 Q50,70 65,62" fill="none" stroke="#061952" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-bold text-sm tracking-wide leading-snug">Dr. Fernando Cenoz</h1>
+              <p class="text-[11px] text-blue-200 font-semibold">MP 815 • Ortodoncia y Estética</p>
+              <p class="text-[10px] text-blue-300/80 mt-0.5"><i class="fas fa-map-marker-alt mr-1"></i>J. M. Gómez 765, Mercedes</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-white/70 hover:text-white">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <!-- Reloj en Tiempo Real -->
+        <div class="bg-[#041038] border border-white/10 rounded-xl p-3 text-center">
+          <div id="live-clock-time" class="text-xl font-mono font-bold tracking-wider text-white">00:00:00</div>
+          <div id="live-clock-date" class="text-[11px] text-blue-200 capitalize mt-0.5">Cargando fecha...</div>
+        </div>
+
+        <!-- Selector Global de Paciente -->
+        <div class="bg-white/10 rounded-xl p-3.5 space-y-2.5 border border-white/10">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] uppercase tracking-wider font-bold text-blue-200">
+              <i class="fas fa-user-injured mr-1"></i> Paciente Activo
+            </label>
+            <button onclick="abrirModalNuevoPaciente()" class="text-[11px] bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-2 py-0.5 rounded-md transition">
+              + Nuevo
+            </button>
+          </div>
+          <input type="text" id="global-patient-search" oninput="filtrarSelectorPacientes()" placeholder="Buscar por nombre o DNI..." class="w-full bg-[#041038] border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-blue-300/60 focus:outline-none focus:border-blue-400" />
+          <select id="global-patient-select" onchange="cambiarPacienteActivo(this.value)" class="w-full bg-white text-slate-900 font-semibold text-xs rounded-lg px-2.5 py-2 focus:outline-none">
+          </select>
+        </div>
+
+        <!-- Navegación de los 5 Módulos -->
+        <nav class="space-y-1.5">
+          <button onclick="cambiarModulo('hc')" id="nav-hc" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white text-[#061952] shadow transition">
+            <i class="fas fa-notes-medical w-4 text-center"></i>
+            <span>1. Historia Clínica y Odontograma</span>
+          </button>
+          <button onclick="cambiarModulo('agenda')" id="nav-agenda" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-white/10 transition">
+            <i class="fas fa-calendar-check w-4 text-center"></i>
+            <span>2. Agenda (60m) y Sala en Vivo</span>
+          </button>
+          <button onclick="cambiarModulo('whatsapp')" id="nav-whatsapp" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-white/10 transition">
+            <i class="fab fa-whatsapp w-4 text-center text-emerald-400"></i>
+            <span>3. Mensajería WhatsApp</span>
+          </button>
+          <button onclick="cambiarModulo('repositorio')" id="nav-repositorio" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-white/10 transition">
+            <i class="fas fa-cubes w-4 text-center text-sky-300"></i>
+            <span>4. Repositorio 3D (15+ Años)</span>
+          </button>
+          <button onclick="cambiarModulo('facturacion')" id="nav-facturacion" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-white/10 transition">
+            <i class="fas fa-file-invoice-dollar w-4 text-center text-amber-300"></i>
+            <span>5. Presupuestos y Cobros (ARS)</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Pie de Barra Lateral: Respaldo JSON -->
+      <div class="p-4 border-t border-white/15 bg-[#041038] space-y-2">
+        <p class="text-[10px] text-blue-200 uppercase font-bold tracking-wider">Respaldo de Base Clínica</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportarRespaldoJSON()" class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 transition">
+            <i class="fas fa-download"></i> Exportar
+          </button>
+          <label class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold py-1.5 px-2 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition">
+            <i class="fas fa-upload"></i> Importar
+            <input type="file" accept=".json" onchange="importarRespaldoJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 lg:ml-72 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 1: HISTORIA CLÍNICA Y DOBLE ODONTOGRAMA FDI INDEPENDIENTE      -->
+      <!-- ===================================================================== -->
+      <section id="sec-hc" class="module-section space-y-6">
+        <!-- Cabecera de Ficha del Paciente -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#061952] bg-blue-50 px-2.5 py-1 rounded-md">Historia Clínica Digital</span>
+              <h2 id="hc-nombre-display" class="text-2xl font-extrabold text-slate-900 mt-1">—</h2>
+            </div>
+            <button onclick="abrirModalEditarPaciente()" class="self-start md:self-auto bg-[#061952] hover:bg-blue-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+              <i class="fas fa-user-edit"></i> Editar Datos del Paciente
+            </button>
+          </div>
+
+          <!-- Cuadro Destacado en Rojo: Alertas Médicas y Alergias -->
+          <div id="hc-alerta-box" class="bg-red-50 border-2 border-red-500 rounded-xl p-4 mb-5 flex items-start gap-3">
+            <div class="bg-red-600 text-white w-9 h-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="flex-1">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-red-800">Alertas Médicas, Riesgos y Alergias</p>
+              <p id="hc-alergias-display" class="text-sm font-bold text-red-900 mt-0.5">Sin alergias declaradas.</p>
+            </div>
+          </div>
+
+          <!-- Datos Filiatorios y Cobertura -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">DNI</span>
+              <strong id="hc-dni-display" class="text-slate-800 text-sm">—</strong>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">Edad / Nacimiento</span>
+              <strong id="hc-edad-display" class="text-slate-800 text-sm">—</strong>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">WhatsApp</span>
+              <strong id="hc-tel-display" class="text-slate-800 text-sm">—</strong>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">Obra Social / Prepaga</span>
+              <strong id="hc-os-display" class="text-slate-800 text-sm">—</strong>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">N° de Afiliado</span>
+              <strong id="hc-afiliado-display" class="text-slate-800 text-sm">—</strong>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block">Antecedentes Generales</span>
+              <strong id="hc-antecedentes-display" class="text-slate-800 text-xs line-clamp-2">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control de Vista de los Dos Odontogramas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800"><i class="fas fa-tooth text-[#061952] mr-2"></i>Doble Odontograma FDI Permanente Independiente</h3>
+            <p class="text-xs text-slate-500">Hacé clic sobre cada cara (Vestibular, Palatino/Lingual, Mesial, Distal, Oclusal) o aplicá marcas de pieza completa.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+            <button onclick="setOdontogramaLayout('stacked')" id="btn-layout-stacked" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#061952] text-white transition">
+              <i class="fas fa-layer-group mr-1"></i> Vista Apilada
+            </button>
+            <button onclick="setOdontogramaLayout('parallel')" id="btn-layout-parallel" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+              <i class="fas fa-columns mr-1"></i> Vista en Paralelo
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor de Ambos Odontogramas -->
+        <div id="odontogramas-wrapper" class="grid grid-cols-1 gap-6">
+          <!-- ODONTOGRAMA 1: ESTADO INICIAL (DIAGNÓSTICO) -->
+          <div class="bg-white rounded-2xl shadow-sm border-2 border-rose-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="bg-rose-100 text-rose-800 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md">Odontograma 1</span>
+                <h4 class="text-base font-extrabold text-slate-800 mt-1">Estado Inicial (Diagnóstico)</h4>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="deshacerOdonto(1)" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">
+                  <i class="fas fa-undo mr-1"></i> Deshacer
+                </button>
+                <button onclick="limpiarOdonto(1)" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-red-100 hover:text-red-700 rounded-lg text-slate-700">
+                  <i class="fas fa-eraser mr-1"></i> Limpiar
+                </button>
+                <button onclick="importarOdontoAPresupuesto(1)" class="px-3 py-1.5 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-lg shadow-sm">
+                  <i class="fas fa-file-invoice-dollar mr-1"></i> Importar a Presupuesto
+                </button>
+              </div>
+            </div>
+
+            <!-- Herramientas Diagnóstico (Rojo y Ámbar) -->
+            <div id="tools-odonto-1" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Grilla FDI Odontograma 1 -->
+            <div id="grid-odonto-1" class="overflow-x-auto pb-2"></div>
+          </div>
+
+          <!-- ODONTOGRAMA 2: TRATAMIENTOS REALIZADOS (EVOLUCIÓN) -->
+          <div class="bg-white rounded-2xl shadow-sm border-2 border-blue-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span class="bg-blue-100 text-[#061952] text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-md">Odontograma 2</span>
+                <h4 class="text-base font-extrabold text-slate-800 mt-1">Tratamientos Realizados (Evolución)</h4>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="deshacerOdonto(2)" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700">
+                  <i class="fas fa-undo mr-1"></i> Deshacer
+                </button>
+                <button onclick="limpiarOdonto(2)" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-red-100 hover:text-red-700 rounded-lg text-slate-700">
+                  <i class="fas fa-eraser mr-1"></i> Limpiar
+                </button>
+                <button onclick="importarOdontoAPresupuesto(2)" class="px-3 py-1.5 text-xs font-bold bg-[#061952] hover:bg-blue-900 text-white rounded-lg shadow-sm">
+                  <i class="fas fa-cash-register mr-1"></i> Importar a Facturación
+                </button>
+              </div>
+            </div>
+
+            <!-- Herramientas Tratamientos (Azul y Verde) -->
+            <div id="tools-odonto-2" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Grilla FDI Odontograma 2 -->
+            <div id="grid-odonto-2" class="overflow-x-auto pb-2"></div>
+
+            <!-- Fecha de Ejecución y Firma Profesional -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <label class="font-bold text-slate-700">Fecha de Ejecución:</label>
+                <input type="date" id="odonto2-fecha" onchange="guardarMetaOdonto2()" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white" />
+              </div>
+              <div class="flex items-center gap-2 text-[#061952] font-bold">
+                <i class="fas fa-signature text-base"></i>
+                <span>Firmado digitalmente: Dr. Fernando Cenoz — MP 815</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registro Cronológico de Evoluciones Clínicas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h3 class="text-base font-bold text-slate-800"><i class="fas fa-clipboard-list text-[#061952] mr-2"></i>Evoluciones Clínicas Cronológicas</h3>
+          </div>
+
+          <form onsubmit="agregarEvolucion(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha</label>
+              <input type="date" id="evo-fecha" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Pieza FDI</label>
+              <input type="text" id="evo-pieza" placeholder="Ej: 14, 21" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Descripción del Procedimiento / Evolución *</label>
+              <input type="text" id="evo-nota" required placeholder="Detalle clínico, anestesia, materiales utilizados..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <button type="submit" class="w-full bg-[#061952] hover:bg-blue-900 text-white font-bold text-xs py-2 px-3 rounded-lg transition">
+                <i class="fas fa-plus mr-1"></i> Registrar
+              </button>
+            </div>
+          </form>
+
+          <div id="lista-evoluciones" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 2: AGENDA DE TURNOS (BLOQUES 60M) Y SALA DE ESPERA EN VIVO     -->
+      <!-- ===================================================================== -->
+      <section id="sec-agenda" class="module-section hidden space-y-6">
+        <!-- Tarjetas Superiores con Cuenta Regresiva en Vivo -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-800"><i class="fas fa-stopwatch text-[#061952] mr-2"></i>Próximos Turnos del Día — Cuenta Regresiva en Vivo</h2>
+              <p class="text-xs text-slate-500">Bloques exactos de 60 minutos • Consultorio José María Gómez 765</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="cambiarVistaAgenda('diaria')" id="btn-agenda-diaria" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#061952] text-white">Grilla Diaria (60m)</button>
+              <button onclick="cambiarVistaAgenda('mensual')" id="btn-agenda-mensual" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Vista Mensual</button>
+            </div>
+          </div>
+
+          <div id="countdown-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Selector de Fecha y Alta Rápida de Turno -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Fecha Seleccionada</label>
+              <input type="date" id="agenda-fecha-seleccionada" onchange="renderizarAgenda()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Horario (Bloque 60m)</label>
+              <select id="agenda-hora-nueva" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Paciente</label>
+              <select id="agenda-paciente-nuevo" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Motivo / Práctica</label>
+              <input type="text" id="agenda-motivo-nuevo" placeholder="Ej: Control Ortodoncia" class="border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+            </div>
+            <button onclick="agendarTurno()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-xl shadow transition">
+              <i class="fas fa-calendar-plus mr-1"></i> Agendar Turno
+            </button>
+          </div>
+        </div>
+
+        <!-- Vista Grilla Diaria 08:00 a 20:00 -->
+        <div id="agenda-vista-diaria" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div id="agenda-grilla-horas" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Vista Mensual Interactiva -->
+        <div id="agenda-vista-mensual" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="navegarMes(-1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold"><i class="fas fa-chevron-left"></i></button>
+            <h3 id="calendario-mes-titulo" class="text-base font-extrabold text-[#061952] capitalize">Mes Año</h3>
+            <button onclick="navegarMes(1)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400">
+            <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
+          </div>
+          <div id="calendario-dias-grid" class="grid grid-cols-7 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 3: CENTRO DE MENSAJERÍA WHATSAPP INTEGRADA                     -->
+      <!-- ===================================================================== -->
+      <section id="sec-whatsapp" class="module-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+              <span class="bg-emerald-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-xl">
+                <i class="fab fa-whatsapp"></i>
+              </span>
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-800">Centro de Mensajería WhatsApp</h2>
+                <p class="text-xs text-slate-500">Comunicación directa con pacientes • Consultorio Dr. Fernando Cenoz</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Paciente Destinatario</label>
+                <input type="text" id="wa-paciente-nombre" readonly class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Teléfono WhatsApp (con código país)</label>
+                <input type="text" id="wa-telefono" placeholder="5493773..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Plantillas Rápidas Personalizables</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="aplicarPlantillaWA('recordatorio')" class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 p-2 rounded-xl text-[11px] font-bold transition">
+                  <i class="fas fa-bell block mb-1 text-emerald-600"></i> Recordatorio Turno
+                </button>
+                <button onclick="aplicarPlantillaWA('confirmacion')" class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 p-2 rounded-xl text-[11px] font-bold transition">
+                  <i class="fas fa-check-double block mb-1 text-emerald-600"></i> Confirmar Asistencia
+                </button>
+                <button onclick="aplicarPlantillaWA('presupuesto')" class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 p-2 rounded-xl text-[11px] font-bold transition">
+                  <i class="fas fa-file-invoice-dollar block mb-1 text-emerald-600"></i> Enviar Presupuesto
+                </button>
+                <button onclick="aplicarPlantillaWA('postop')" class="bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 border border-slate-200 p-2 rounded-xl text-[11px] font-bold transition">
+                  <i class="fas fa-heart block mb-1 text-emerald-600"></i> Cuidados Post-Op
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mensaje Prearmado (Editable)</label>
+              <textarea id="wa-mensaje" rows="6" class="w-full border border-slate-300 rounded-xl p-3 text-xs leading-relaxed focus:outline-none focus:border-emerald-600"></textarea>
+            </div>
+
+            <button onclick="enviarWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-5 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition">
+              <i class="fab fa-whatsapp text-lg"></i> Abrir WhatsApp Web / App y Registrar Envío
+            </button>
+          </div>
+
+          <!-- Historial de Mensajes Enviados -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-800 border-b border-slate-100 pb-3 mb-3">
+                <i class="fas fa-history text-[#061952] mr-1.5"></i> Historial de Mensajes Enviados
+              </h3>
+              <div id="wa-historial-lista" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 4: REPOSITORIO DE ESTUDIOS PESADOS Y ESCANEOS 3D (15+ AÑOS)    -->
+      <!-- ===================================================================== -->
+      <section id="sec-repositorio" class="module-section hidden space-y-6">
+        <!-- Cabecera y Certificación Ley 26.529 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="bg-[#061952] text-white p-3 rounded-xl">
+              <i class="fas fa-cubes text-lg"></i>
+            </span>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Repositorio de Estudios Pesados y Escaneos 3D</h2>
+              <p class="text-xs text-slate-500">Paciente activo: <strong id="repo-paciente-nombre" class="text-slate-700">—</strong> • Bóveda vinculada a Google Drive</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
+            <i class="fas fa-shield-alt text-emerald-600 text-2xl"></i>
+            <div class="text-xs">
+              <p class="font-extrabold text-emerald-900 uppercase tracking-wide">Certificación de Retención 15+ Años</p>
+              <p class="text-emerald-700">Conservación digital conforme a Ley Nacional N° 26.529</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador de Almacenamiento y Subida -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-700">
+                <i class="fas fa-server text-[#061952] mr-1.5"></i> Capacidad de Bóveda Clínica (Nube Drive + Respaldo Local)
+              </span>
+              <span id="repo-storage-text" class="text-xs font-extrabold text-[#061952]">0 MB / 100 GB</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+              <div id="repo-storage-bar" class="bg-[#061952] h-3 rounded-full transition-all duration-500" style="width: 1%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-400 mt-2">
+              <span id="repo-count-text">0 estudios archivados para este paciente</span>
+              <span>Formatos: .STL, .PLY, DICOM/CBCT, RX Periapical/Panorámica, Fotografía Clínica</span>
+            </div>
+          </div>
+
+          <div class="bg-[#061952] text-white rounded-2xl shadow-sm p-5 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Nuevo Archivo Clínico</p>
+              <p class="text-xs text-white/90 mt-1">Registrá escaneos 3D, radiografías o secuencias fotográficas con vínculo a Drive.</p>
+            </div>
+            <button onclick="abrirModalSubidaRepo()" class="mt-3 w-full bg-white text-[#061952] hover:bg-blue-50 font-extrabold py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 text-xs shadow">
+              <i class="fas fa-cloud-upload-alt"></i> Subir Estudio Pesado
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros por Categoría -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="filtrarRepositorio('TODOS')" data-cat="TODOS" class="repo-filtro-btn bg-[#061952] text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+              Todos
+            </button>
+            <button onclick="filtrarRepositorio('3D')" data-cat="3D" class="repo-filtro-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition">
+              <i class="fas fa-cube mr-1"></i> Escaneos 3D (.STL / CBCT)
+            </button>
+            <button onclick="filtrarRepositorio('RX')" data-cat="RX" class="repo-filtro-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition">
+              <i class="fas fa-x-ray mr-1"></i> Radiografías
+            </button>
+            <button onclick="filtrarRepositorio('FOTO')" data-cat="FOTO" class="repo-filtro-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition">
+              <i class="fas fa-camera mr-1"></i> Fotografía Clínica
+            </button>
+          </div>
+
+          <div class="relative w-full sm:w-64">
+            <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="repo-buscador" oninput="renderizarRepositorio()" placeholder="Buscar por pieza, título..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-[#061952]" />
+          </div>
+        </div>
+
+        <!-- Galería de Estudios -->
+        <div id="repo-galeria" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 5: PRESUPUESTOS Y FACTURACIÓN EN PESOS ARGENTINOS (ARS $)      -->
+      <!-- ===================================================================== -->
+      <section id="sec-facturacion" class="module-section hidden space-y-6">
+        <!-- Tarjetas Resumen -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <span class="text-xs font-bold text-slate-400 uppercase">Subtotal Prácticas</span>
+            <div id="fin-subtotal" class="text-2xl font-extrabold text-slate-900 mt-1">ARS $ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-400 uppercase">Descuento Obra Social</span>
+              <div class="flex items-center gap-1">
+                <input type="number" id="fin-descuento-pct" min="0" max="100" value="0" onchange="actualizarDescuentoOS(this.value)" class="w-14 border border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-right" />
+                <span class="text-xs font-bold text-slate-500">%</span>
+              </div>
+            </div>
+            <div id="fin-descuento-monto" class="text-2xl font-extrabold text-blue-700 mt-1">- ARS $ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <span class="text-xs font-bold text-slate-400 uppercase">Abonado / Señas</span>
+            <div id="fin-abonado" class="text-2xl font-extrabold text-emerald-600 mt-1">ARS $ 0</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-300 p-5">
+            <span class="text-xs font-bold text-amber-700 uppercase">Saldo Pendiente</span>
+            <div id="fin-saldo" class="text-2xl font-extrabold text-amber-600 mt-1">ARS $ 0</div>
+          </div>
+        </div>
+
+        <!-- Carga Manual y Acciones Rápidas -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <h2 class="text-base font-extrabold text-slate-800"><i class="fas fa-file-invoice-dollar text-[#061952] mr-2"></i>Detalle de Presupuesto y Cuenta Corriente (ARS $)</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="abrirModalPago()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                <i class="fas fa-hand-holding-usd mr-1"></i> Registrar Pago / Seña
+              </button>
+              <button onclick="enviarPresupuestoPorWA()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                <i class="fab fa-whatsapp mr-1"></i> Enviar por WhatsApp
+              </button>
+              <button onclick="window.print()" class="bg-[#061952] hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">
+                <i class="fas fa-print mr-1"></i> Imprimir Comprobante
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="agregarItemPresupuesto(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="md:col-span-2">
+              <input type="text" id="pres-pieza" placeholder="Pieza (Ej: 14)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-5">
+              <input type="text" id="pres-practica" required placeholder="Descripción de la práctica odontológica *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-3">
+              <input type="number" id="pres-valor" required min="0" step="100" placeholder="Arancel ARS $ *" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white" />
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit" class="w-full bg-[#061952] hover:bg-blue-900 text-white font-bold text-xs py-2 px-3 rounded-lg">
+                + Agregar Ítem
+              </button>
+            </div>
+          </form>
+
+          <!-- Tabla de Prácticas -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+                  <th class="p-3 rounded-tl-lg">Origen</th>
+                  <th class="p-3">Pieza</th>
+                  <th class="p-3">Práctica / Prestación</th>
+                  <th class="p-3 text-right">Arancel (ARS $)</th>
+                  <th class="p-3 text-center rounded-tr-lg no-print">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-presupuesto-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Historial de Pagos / Señas -->
+          <div class="pt-3 border-t border-slate-100">
+            <h4 class="text-xs font-extrabold uppercase text-slate-500 mb-2">Pagos y Señas Registradas</h4>
+            <div id="lista-pagos-paciente" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Área de Comprobante Imprimible -->
+        <div id="print-receipt-area" class="hidden print:block bg-white p-8 border border-slate-300 rounded-xl">
+          <div class="flex justify-between items-start border-b-2 border-[#061952] pb-4 mb-4">
+            <div>
+              <h1 class="text-xl font-extrabold text-[#061952]">Consultorio Odontológico Dr. Fernando Cenoz</h1>
+              <p class="text-xs text-slate-600">Matrícula Profesional N° 815 • Ortodoncia y Estética Dental</p>
+              <p class="text-xs text-slate-600">José María Gómez 765 — Mercedes, Corrientes</p>
+            </div>
+            <div class="text-right text-xs">
+              <p class="font-bold">COMPROBANTE DE PRESUPUESTO / ATENCIÓN</p>
+              <p id="print-fecha"></p>
+            </div>
+          </div>
+          <div id="print-detalle-paciente" class="text-xs mb-4"></div>
+          <div id="print-detalle-tabla" class="text-xs mb-4"></div>
+          <div id="print-totales" class="text-right text-sm font-bold border-t pt-3"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES GLOBALES                                                      -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal Nuevo / Editar Paciente -->
+  <div id="modal-paciente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+        <h3 id="modal-paciente-titulo" class="text-lg font-extrabold text-slate-800">Ficha del Paciente</h3>
+        <button onclick="cerrarModalPaciente()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="guardarPacienteForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="pac-form-modo" value="editar" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Nombre y Apellido *</label>
+            <input type="text" id="pac-nombre" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">DNI *</label>
+            <input type="text" id="pac-dni" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Fecha de Nacimiento</label>
+            <input type="date" id="pac-fnac" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Teléfono WhatsApp (Ej: 5493773...)</label>
+            <input type="text" id="pac-tel" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Obra Social / Prepaga</label>
+            <input type="text" id="pac-os" placeholder="Ej: IOSCOR, OSDE, Particular" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">N° de Afiliado</label>
+            <input type="text" id="pac-afiliado" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="font-extrabold text-red-700 block mb-1">Alertas Médicas y Alergias (Cuadro Rojo de Seguridad)</label>
+          <input type="text" id="pac-alergias" placeholder="Ej: Alergia a Penicilina / Anticoagulado / Ninguna" class="w-full border-2 border-red-300 bg-red-50/40 rounded-xl px-3 py-2 font-semibold text-red-900" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Antecedentes Médicos Generales</label>
+          <textarea id="pac-antecedentes" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="cerrarModalPaciente()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold text-slate-600">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#061952] text-white font-bold">Guardar Ficha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Subir Estudio Pesado (Módulo 4) -->
+  <div id="modal-repo-subida" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-slate-800"><i class="fas fa-cloud-upload-alt text-[#061952] mr-2"></i>Archivar Estudio Pesado (Retención 15+ Años)</h3>
+        <button onclick="cerrarModalSubidaRepo()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="form-repo-subida" onsubmit="iniciarSubidaSimulada(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Título del Estudio / Pieza Dentaria *</label>
+          <input type="text" id="repo-titulo" required placeholder="Ej: Radiografía Periapical Pieza 14 / Escaneo .STL" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoría *</label>
+            <select id="repo-categoria" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+              <option value="3D">Escaneos 3D (.STL / CBCT)</option>
+              <option value="RX">Radiografías</option>
+              <option value="FOTO">Fotografía Clínica</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Tamaño del Archivo (MB)</label>
+            <input type="number" id="repo-tamano" step="0.1" value="54.0" min="0.5" max="5000" required class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Enlace Directo a Google Drive (Carpeta 06 - Repositorio 3D)</label>
+          <input type="url" id="repo-drive-url" placeholder="https://drive.google.com/..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Miniatura / Vista Previa (Opcional)</label>
+          <input type="file" id="repo-archivo-preview" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-blue-50 file:text-[#061952]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Observaciones Clínicas</label>
+          <textarea id="repo-obs" rows="2" placeholder="Secuencia numérica, hallazgos o detalles técnicos..." class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+        </div>
+
+        <div id="repo-progreso-box" class="hidden bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex justify-between font-bold text-[#061952] mb-1">
+            <span>Sincronizando con bóveda y sellando retención 15+ años...</span>
+            <span id="repo-progreso-porcentaje">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="repo-progreso-barra" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalSubidaRepo()" class="px-4 py-2 font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+          <button type="submit" id="btn-confirmar-subida" class="px-5 py-2 font-bold bg-[#061952] text-white rounded-xl shadow">Iniciar Carga</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Visor Ampliado y Edición (Módulo 4) -->
+  <div id="modal-repo-visor" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
+      <div class="bg-[#061952] text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <span id="visor-badge" class="text-[10px] uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded font-bold">CATEGORÍA</span>
+          <h3 id="visor-titulo-header" class="text-base font-bold mt-1">Estudio</h3>
+        </div>
+        <button onclick="cerrarVisorRepo()" class="text-white/80 hover:text-white text-lg"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-900 rounded-xl flex flex-col items-center justify-center p-4 min-h-[250px]">
+          <img id="visor-imagen" src="" alt="Vista previa" class="max-h-64 object-contain rounded hidden" />
+          <div id="visor-placeholder-3d" class="text-center text-slate-300 hidden">
+            <i class="fas fa-cube text-5xl text-blue-400 mb-3"></i>
+            <p class="text-sm font-bold text-white">Archivo Clínico Volumétrico / Imagen</p>
+            <p id="visor-peso-tag" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+        </div>
+        <div class="flex flex-col justify-between space-y-3 text-xs">
+          <div class="space-y-3">
+            <input type="hidden" id="visor-id" />
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Título del Estudio</label>
+              <input type="text" id="visor-edit-titulo" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Enlace Google Drive</label>
+              <div class="flex gap-2">
+                <input type="url" id="visor-edit-drive" placeholder="https://drive.google.com/..." class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+                <a id="visor-btn-abrir-drive" href="#" target="_blank" class="hidden bg-blue-50 text-[#061952] border border-blue-200 px-3 py-2 rounded-xl font-bold items-center gap-1 hover:bg-blue-100">
+                  <i class="fab fa-google-drive"></i> Abrir
+                </a>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Observaciones Clínicas</label>
+              <textarea id="visor-edit-obs" rows="3" class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+            <p id="visor-meta-fecha" class="text-[11px] text-slate-400"></p>
+          </div>
+          <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+            <button onclick="eliminarEstudioRepo()" class="font-bold text-red-600 hover:underline"><i class="fas fa-trash-alt mr-1"></i> Eliminar</button>
+            <button onclick="guardarEdicionVisor()" class="bg-[#061952] text-white px-4 py-2 rounded-xl font-bold">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Pago / Seña -->
+  <div id="modal-pago" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-extrabold text-slate-800">Registrar Pago o Seña (ARS $)</h3>
+        <button onclick="cerrarModalPago()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+      </div>
+      <form onsubmit="registrarPago(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Monto Abonado (ARS $) *</label>
+          <input type="number" id="pago-monto" required min="1" step="100" class="w-full border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Medio de Pago</label>
+          <select id="pago-medio" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia Bancaria / Mercado Pago">Transferencia Bancaria / Mercado Pago</option>
+            <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+            <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Concepto / Nota</label>
+          <input type="text" id="pago-nota" placeholder="Ej: Seña inicial tratamiento" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="cerrarModalPago()" class="px-4 py-2 rounded-xl bg-slate-100 font-bold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold">Confirmar Cobro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'consultorio_cenoz_mp815_v1';
+
+    // Arcadas FDI Permanentes
+    const FDI_SUP_DER = [18, 17, 16, 15, 14, 13, 12, 11];
+    const FDI_SUP_IZQ = [21, 22, 23, 24, 25, 26, 27, 28];
+    const FDI_INF_DER = [48, 47, 46, 45, 44, 43, 42, 41];
+    const FDI_INF_IZQ = [31, 32, 33, 34, 35, 36, 37, 38];
+
+    const HERRAMIENTAS_ODONTO_1 = [
+      { id: 'caries', label: 'Caries', color: '#dc2626', tipo: 'cara', arancel: 45000 },
+      { id: 'fractura', label: 'Fractura', color: '#ea580c', tipo: 'cara', arancel: 55000 },
+      { id: 'corona_def', label: 'Corona Defectuosa', color: '#d97706', tipo: 'pieza', arancel: 180000 },
+      { id: 'ausente', label: 'Pieza Ausente', color: '#991b1b', tipo: 'pieza', arancel: 250000 },
+      { id: 'resto_rad', label: 'Resto Radicular', color: '#b91c1c', tipo: 'pieza', arancel: 60000 },
+      { id: 'endo_prev', label: 'Endodoncia Previa', color: '#f59e0b', tipo: 'pieza', arancel: 120000 },
+      { id: 'sano', label: 'Borrador / Sana', color: '#64748b', tipo: 'clear', arancel: 0 }
+    ];
+
+    const HERRAMIENTAS_ODONTO_2 = [
+      { id: 'resina', label: 'Obturación / Resina', color: '#2563eb', tipo: 'cara', arancel: 50000 },
+      { id: 'endodoncia', label: 'Endodoncia Realizada', color: '#1d4ed8', tipo: 'pieza', arancel: 130000 },
+      { id: 'corona', label: 'Corona / Prótesis', color: '#059669', tipo: 'pieza', arancel: 190000 },
+      { id: 'implante', label: 'Implante Colocado', color: '#0d9488', tipo: 'pieza', arancel: 380000 },
+      { id: 'extraccion', label: 'Extracción Realizada', color: '#0284c7', tipo: 'pieza', arancel: 55000 },
+      { id: 'limpieza', label: 'Limpieza / Tartrectomía', color: '#10b981', tipo: 'pieza', arancel: 40000 },
+      { id: 'sano', label: 'Borrador / Sana', color: '#64748b', tipo: 'clear', arancel: 0 }
+    ];
+
+    let toolSelected1 = 'caries';
+    let toolSelected2 = 'resina';
+    let undoStack1 = [];
+    let undoStack2 = [];
+    let filtroRepoCat = 'TODOS';
+    let mesCalendarioActual = new Date();
+
+    function hoyISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function calcularEdad(fnac) {
+      if (!fnac) return 'S/D';
+      const nac = new Date(fnac);
+      const hoy = new Date();
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return `${edad} años (${fnac})`;
+    }
+
+    function formatoARS(num) {
+      return 'ARS $ ' + Number(num || 0).toLocaleString('es-AR');
+    }
+
+    function cargarDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      if (raw) return JSON.parse(raw);
+
+      const hoy = hoyISO();
+      const inicial = {
+        activePatientId: 'pac-1',
+        patients: [
+          {
+            id: 'pac-1',
+            nombre: 'María Laura Gómez',
+            dni: '32.458.910',
+            fnac: '1986-05-14',
+            telefono: '5493773412233',
+            obraSocial: 'IOSCOR',
+            afiliado: '884120-01',
+            alergias: 'Alergia a Penicilina y derivados',
+            antecedentes: 'Hipertensión leve controlada. En tratamiento de rehabilitación estética.',
+            odonto1: {
+              '14': { faces: { O: 'caries', D: 'caries' }, whole: null },
+              '26': { faces: {}, whole: 'resto_rad' }
+            },
+            odonto2: {
+              '11': { faces: { V: 'resina' }, whole: null }
+            },
+            odonto2Fecha: hoy,
+            evoluciones: [
+              { id: 'ev-1', fecha: hoy, pieza: '11', nota: 'Reconstrucción estética con resina compuesta fotocurada.' }
+            ],
+            estudios: [
+              {
+                id: 'est-101',
+                titulo: 'Radiografía Periapical — Pieza 14',
+                categoria: 'RX',
+                tamanoMB: 6.4,
+                fecha: hoy,
+                vencimiento: '2041-11-30',
+                obs: 'Evaluación de caries distal y proximidad pulpar en pieza 14.',
+                driveUrl: '',
+                preview: ''
+              },
+              {
+                id: 'est-102',
+                titulo: 'Escaneo Intraoral Bimáxilar (.STL)',
+                categoria: '3D',
+                tamanoMB: 68.5,
+                fecha: hoy,
+                vencimiento: '2041-11-30',
+                obs: 'Modelo digital 3D archivado en bóveda de retención a 15+ años.',
+                driveUrl: '',
+                preview: ''
+              }
+            ],
+            presupuesto: [
+              { id: 'pr-1', origen: 'Odontograma 1', pieza: '14', practica: 'Caries (O, D)', valor: 45000 }
+            ],
+            descuentoOS: 20,
+            pagos: [
+              { id: 'pg-1', fecha: hoy, monto: 15000, medio: 'Transferencia Bancaria / Mercado Pago', nota: 'Seña inicial' }
+            ]
+          },
+          {
+            id: 'pac-2',
+            nombre: 'Carlos Alberto Benítez',
+            dni: '28.119.402',
+            fnac: '1980-09-22',
+            telefono: '5493773459988',
+            obraSocial: 'OSDE 210',
+            afiliado: '61-998877-02',
+            alergias: 'Ninguna alergia conocida',
+            antecedentes: 'Ortodoncia fija superior e inferior en curso.',
+            odonto1: {},
+            odonto2: {},
+            odonto2Fecha: hoy,
+            evoluciones: [],
+            estudios: [],
+            presupuesto: [],
+            descuentoOS: 0,
+            pagos: []
+          }
+        ],
+        turnos: [
+          { id: 't-1', fecha: hoy, hora: '09:00', pacienteId: 'pac-1', motivo: 'Restauración pieza 14', estado: 'En Sala' },
+          { id: 't-2', fecha: hoy, hora: '10:00', pacienteId: 'pac-2', motivo: 'Ajuste mensual Ortodoncia', estado: 'Confirmado' },
+          { id: 't-3', fecha: hoy, hora: '17:00', pacienteId: 'pac-1', motivo: 'Control post-operatorio', estado: 'Pendiente' }
+        ],
+        whatsappHistorial: []
+      };
+      localStorage.setItem(DB_KEY, JSON.stringify(inicial));
+      return inicial;
+    }
+
+    let db = cargarDB();
+
+    function guardarDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function getPacienteActivo() {
+      return db.patients.find(p => p.id === db.activePatientId) || db.patients[0];
+    }
+
+    // Reloj en Tiempo Real
+    function actualizarReloj() {
+      const ahora = new Date();
+      document.getElementById('live-clock-time').textContent = ahora.toLocaleTimeString('es-AR', { hour12: false });
+      document.getElementById('live-clock-date').textContent = ahora.toLocaleDateString('es-AR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      actualizarCountdowns();
+    }
+
+    // Navegación
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function cambiarModulo(mod) {
+      document.querySelectorAll('.module-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('sec-' + mod).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-blue-100 hover:bg-white/10 transition';
+      });
+      const activeBtn = document.getElementById('nav-' + mod);
+      if (activeBtn) {
+        activeBtn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white text-[#061952] shadow transition';
+      }
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+      }
+      renderizarTodo();
+    }
+
+    // Selector Global de Pacientes
+    function filtrarSelectorPacientes() {
+      const q = document.getElementById('global-patient-search').value.toLowerCase();
+      const sel = document.getElementById('global-patient-select');
+      const filtrados = db.patients.filter(p => p.nombre.toLowerCase().includes(q) || p.dni.includes(q));
+      sel.innerHTML = filtrados.map(p => `<option value="${p.id}" ${p.id === db.activePatientId ? 'selected' : ''}>${p.nombre} (DNI ${p.dni})</option>`).join('');
+    }
+
+    function cambiarPacienteActivo(id) {
+      db.activePatientId = id;
+      undoStack1 = [];
+      undoStack2 = [];
+      guardarDB();
+      renderizarTodo();
+    }
+
+    // ==================== MÓDULO 1: HISTORIA CLÍNICA Y ODONTOGRAMAS ====================
+    function renderizarHistoriaClinica() {
+      const p = getPacienteActivo();
+      if (!p) return;
+
+      document.getElementById('hc-nombre-display').textContent = p.nombre;
+      document.getElementById('hc-dni-display').textContent = p.dni;
+      document.getElementById('hc-edad-display').textContent = calcularEdad(p.fnac);
+      document.getElementById('hc-tel-display').textContent = p.telefono || 'Sin teléfono';
+      document.getElementById('hc-os-display').textContent = p.obraSocial || 'Particular';
+      document.getElementById('hc-afiliado-display').textContent = p.afiliado || '—';
+      document.getElementById('hc-antecedentes-display').textContent = p.antecedentes || 'Sin antecedentes relevantes.';
+      document.getElementById('hc-alergias-display').textContent = p.alergias || 'Sin alergias declaradas.';
+
+      document.getElementById('odonto2-fecha').value = p.odonto2Fecha || hoyISO();
+      document.getElementById('evo-fecha').value = hoyISO();
+
+      renderizarHerramientasOdonto(1, HERRAMIENTAS_ODONTO_1, toolSelected1);
+      renderizarHerramientasOdonto(2, HERRAMIENTAS_ODONTO_2, toolSelected2);
+      renderizarGrillaOdonto(1, p.odonto1 || {}, HERRAMIENTAS_ODONTO_1);
+      renderizarGrillaOdonto(2, p.odonto2 || {}, HERRAMIENTAS_ODONTO_2);
+      renderizarEvoluciones();
+    }
+
+    function setOdontogramaLayout(mode) {
+      const wrap = document.getElementById('odontogramas-wrapper');
+      const bStack = document.getElementById('btn-layout-stacked');
+      const bPar = document.getElementById('btn-layout-parallel');
+      if (mode === 'parallel') {
+        wrap.className = 'grid grid-cols-1 xl:grid-cols-2 gap-6';
+        bPar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#061952] text-white transition';
+        bStack.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+      } else {
+        wrap.className = 'grid grid-cols-1 gap-6';
+        bStack.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#061952] text-white transition';
+        bPar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition';
+      }
+    }
+
+    function renderizarHerramientasOdonto(num, lista, seleccionada) {
+      const cont = document.getElementById('tools-odonto-' + num);
+      cont.innerHTML = lista.map(t => {
+        const active = t.id === seleccionada;
+        return `
+          <button onclick="seleccionarHerramientaOdonto(${num}, '${t.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition flex items-center gap-1.5 ${active ? 'ring-2 ring-offset-1 ring-slate-800 bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${t.color}"></span>
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function seleccionarHerramientaOdonto(num, id) {
+      if (num === 1) toolSelected1 = id;
+      else toolSelected2 = id;
+      renderizarHistoriaClinica();
+    }
+
+    function crearSVGpieza(numOdonto, fdi, estadoPieza, herramientas) {
+      const faces = (estadoPieza && estadoPieza.faces) || {};
+      const whole = estadoPieza && estadoPieza.whole;
+      const getColor = (faceKey) => {
+        const toolId = faces[faceKey];
+        if (!toolId) return '#ffffff';
+        const found = herramientas.find(h => h.id === toolId);
+        return found ? found.color : '#ffffff';
+      };
+      const wholeTool = whole ? herramientas.find(h => h.id === whole) : null;
+
+      return `
+        <div class="flex flex-col items-center select-none">
+          <span class="text-[10px] font-bold text-slate-600 mb-0.5">${fdi}</span>
+          <div class="relative w-9 h-9">
+            <svg viewBox="0 0 40 40" class="w-9 h-9">
+              <!-- Top (Vestibular/Oclusal) -->
+              <polygon points="0,0 40,0 30,10 10,10" fill="${getColor('V')}" stroke="#334155" stroke-width="1.2" class="tooth-face" onclick="clicCaraOdonto(${numOdonto}, '${fdi}', 'V')" />
+              <!-- Bottom (Palatino/Lingual) -->
+              <polygon points="10,30 30,30 40,40 0,40" fill="${getColor('P')}" stroke="#334155" stroke-width="1.2" class="tooth-face" onclick="clicCaraOdonto(${numOdonto}, '${fdi}', 'P')" />
+              <!-- Left (Mesial/Distal) -->
+              <polygon points="0,0 10,10 10,30 0,40" fill="${getColor('M')}" stroke="#334155" stroke-width="1.2" class="tooth-face" onclick="clicCaraOdonto(${numOdonto}, '${fdi}', 'M')" />
+              <!-- Right -->
+              <polygon points="30,10 40,0 40,40 30,30" fill="${getColor('D')}" stroke="#334155" stroke-width="1.2" class="tooth-face" onclick="clicCaraOdonto(${numOdonto}, '${fdi}', 'D')" />
+              <!-- Center (Oclusal / Incisal) -->
+              <rect x="10" y="10" width="20" height="20" fill="${getColor('O')}" stroke="#334155" stroke-width="1.2" class="tooth-face" onclick="clicCaraOdonto(${numOdonto}, '${fdi}', 'O')" />
+              ${wholeTool ? `
+                <line x1="2" y1="2" x2="38" y2="38" stroke="${wholeTool.color}" stroke-width="4" stroke-linecap="round" class="pointer-events-none" />
+                <line x1="38" y1="2" x2="2" y2="38" stroke="${wholeTool.color}" stroke-width="4" stroke-linecap="round" class="pointer-events-none" />
+              ` : ''}
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarGrillaOdonto(num, dataMap, herramientas) {
+      const cont = document.getElementById('grid-odonto-' + num);
+      const filaSup = [...FDI_SUP_DER, ...FDI_SUP_IZQ].map(fdi => crearSVGpieza(num, String(fdi), dataMap[fdi], herramientas)).join('');
+      const filaInf = [...FDI_INF_DER, ...FDI_INF_IZQ].map(fdi => crearSVGpieza(num, String(fdi), dataMap[fdi], herramientas)).join('');
+
+      cont.innerHTML = `
+        <div class="min-w-[660px] space-y-3 bg-slate-50/70 p-3 rounded-xl border border-slate-200">
+          <div class="grid grid-cols-16 gap-1 justify-items-center" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+            ${filaSup}
+          </div>
+          <div class="border-t border-dashed border-slate-300 my-1"></div>
+          <div class="grid grid-cols-16 gap-1 justify-items-center" style="grid-template-columns: repeat(16, minmax(0, 1fr));">
+            ${filaInf}
+          </div>
+        </div>
+      `;
+    }
+
+    function clicCaraOdonto(num, fdi, cara) {
+      const p = getPacienteActivo();
+      const mapKey = num === 1 ? 'odonto1' : 'odonto2';
+      const herramientas = num === 1 ? HERRAMIENTAS_ODONTO_1 : HERRAMIENTAS_ODONTO_2;
+      const toolId = num === 1 ? toolSelected1 : toolSelected2;
+      const tool = herramientas.find(h => h.id === toolId);
+
+      // Guardar estado previo para Undo
+      const snapshot = JSON.stringify(p[mapKey] || {});
+      if (num === 1) undoStack1.push(snapshot);
+      else undoStack2.push(snapshot);
+
+      if (!p[mapKey]) p[mapKey] = {};
+      if (!p[mapKey][fdi]) p[mapKey][fdi] = { faces: {}, whole: null };
+
+      if (tool.tipo === 'clear') {
+        delete p[mapKey][fdi];
+      } else if (tool.tipo === 'pieza') {
+        p[mapKey][fdi].whole = p[mapKey][fdi].whole === tool.id ? null : tool.id;
+      } else {
+        if (p[mapKey][fdi].faces[cara] === tool.id) {
+          delete p[mapKey][fdi].faces[cara];
+        } else {
+          p[mapKey][fdi].faces[cara] = tool.id;
+        }
+      }
+
+      guardarDB();
+      renderizarHistoriaClinica();
+    }
+
+    function deshacerOdonto(num) {
+      const p = getPacienteActivo();
+      if (num === 1 && undoStack1.length > 0) {
+        p.odonto1 = JSON.parse(undoStack1.pop());
+      } else if (num === 2 && undoStack2.length > 0) {
+        p.odonto2 = JSON.parse(undoStack2.pop());
+      }
+      guardarDB();
+      renderizarHistoriaClinica();
+    }
+
+    function limpiarOdonto(num) {
+      const p = getPacienteActivo();
+      if (num === 1) {
+        undoStack1.push(JSON.stringify(p.odonto1 || {}));
+        p.odonto1 = {};
+      } else {
+        undoStack2.push(JSON.stringify(p.odonto2 || {}));
+        p.odonto2 = {};
+      }
+      guardarDB();
+      renderizarHistoriaClinica();
+    }
+
+    function guardarMetaOdonto2() {
+      const p = getPacienteActivo();
+      p.odonto2Fecha = document.getElementById('odonto2-fecha').value;
+      guardarDB();
+    }
+
+    function importarOdontoAPresupuesto(num) {
+      const p = getPacienteActivo();
+      const dataMap = num === 1 ? (p.odonto1 || {}) : (p.odonto2 || {});
+      const herramientas = num === 1 ? HERRAMIENTAS_ODONTO_1 : HERRAMIENTAS_ODONTO_2;
+      const origenLabel = num === 1 ? 'Odontograma 1 (Dx)' : 'Odontograma 2 (Realizado)';
+      let agregados = 0;
+
+      Object.entries(dataMap).forEach(([fdi, estado]) => {
+        if (estado.whole) {
+          const t = herramientas.find(h => h.id === estado.whole);
+          if (t && t.arancel > 0) {
+            p.presupuesto.push({
+              id: 'pr-' + Date.now() + Math.random(),
+              origen: origenLabel,
+              pieza: fdi,
+              practica: t.label,
+              valor: t.arancel
+            });
+            agregados++;
+          }
+        }
+        const caras = Object.entries(estado.faces || {});
+        if (caras.length > 0) {
+          const firstToolId = caras[0][1];
+          const t = herramientas.find(h => h.id === firstToolId);
+          const listaCaras = caras.map(c => c[0]).join(', ');
+          if (t && t.arancel > 0) {
+            p.presupuesto.push({
+              id: 'pr-' + Date.now() + Math.random(),
+              origen: origenLabel,
+              pieza: fdi,
+              practica: `${t.label} (Caras: ${listaCaras})`,
+              valor: t.arancel
+            });
+            agregados++;
+          }
+        }
+      });
+
+      guardarDB();
+      alert(agregados > 0
+        ? `Se sincronizaron ${agregados} práctica(s) desde ${origenLabel} al módulo de Presupuestos y Facturación.`
+        : 'No se encontraron hallazgos o prácticas marcadas para importar.');
+      cambiarModulo('facturacion');
+    }
+
+    // Evoluciones Clínicas
+    function renderizarEvoluciones() {
+      const p = getPacienteActivo();
+      const cont = document.getElementById('lista-evoluciones');
+      if (!p.evoluciones || p.evoluciones.length === 0) {
+        cont.innerHTML = `<p class="text-xs text-slate-400 italic">No hay notas de evolución registradas aún para este paciente.</p>`;
+        return;
+      }
+      cont.innerHTML = p.evoluciones.map(ev => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-[#061952]"><i class="far fa-calendar-alt mr-1"></i>${ev.fecha}</span>
+              ${ev.pieza ? `<span class="bg-blue-100 text-[#061952] px-2 py-0.5 rounded font-bold text-[11px]">Pieza ${ev.pieza}</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-700">${ev.nota}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editarEvolucion('${ev.id}')" class="text-xs text-blue-700 hover:underline font-semibold"><i class="fas fa-edit"></i> Editar</button>
+            <button onclick="eliminarEvolucion('${ev.id}')" class="text-xs text-red-600 hover:underline font-semibold"><i class="fas fa-trash-alt"></i> Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function agregarEvolucion(e) {
+      e.preventDefault();
+      const p = getPacienteActivo();
+      p.evoluciones.unshift({
+        id: 'ev-' + Date.now(),
+        fecha: document.getElementById('evo-fecha').value,
+        pieza: document.getElementById('evo-pieza').value.trim(),
+        nota: document.getElementById('evo-nota').value.trim()
+      });
+      document.getElementById('evo-pieza').value = '';
+      document.getElementById('evo-nota').value = '';
+      guardarDB();
+      renderizarEvoluciones();
+    }
+
+    function editarEvolucion(id) {
+      const p = getPacienteActivo();
+      const ev = p.evoluciones.find(x => x.id === id);
+      if (!ev) return;
+      const nuevaNota = prompt('Editar nota clínica:', ev.nota);
+      if (nuevaNota !== null && nuevaNota.trim() !== '') {
+        ev.nota = nuevaNota.trim();
+        guardarDB();
+        renderizarEvoluciones();
+      }
+    }
+
+    function eliminarEvolucion(id) {
+      const p = getPacienteActivo();
+      p.evoluciones = p.evoluciones.filter(x => x.id !== id);
+      guardarDB();
+      renderizarEvoluciones();
+    }
+
+    // Modal Editar / Nuevo Paciente
+    function abrirModalEditarPaciente() {
+      const p = getPacienteActivo();
+      document.getElementById('pac-form-modo').value = 'editar';
+      document.getElementById('modal-paciente-titulo').textContent = 'Editar Datos del Paciente';
+      document.getElementById('pac-nombre').value = p.nombre;
+      document.getElementById('pac-dni').value = p.dni;
+      document.getElementById('pac-fnac').value = p.fnac || '';
+      document.getElementById('pac-tel').value = p.telefono || '';
+      document.getElementById('pac-os').value = p.obraSocial || '';
+      document.getElementById('pac-afiliado').value = p.afiliado || '';
+      document.getElementById('pac-alergias').value = p.alergias || '';
+      document.getElementById('pac-antecedentes').value = p.antecedentes || '';
+      document.getElementById('modal-paciente').classList.remove('hidden');
+      document.getElementById('modal-paciente').classList.add('flex');
+    }
+
+    function abrirModalNuevoPaciente() {
+      document.getElementById('pac-form-modo').value = 'nuevo';
+      document.getElementById('modal-paciente-titulo').textContent = 'Alta de Nuevo Paciente';
+      document.getElementById('pac-nombre').value = '';
+      document.getElementById('pac-dni').value = '';
+      document.getElementById('pac-fnac').value = '';
+      document.getElementById('pac-tel').value = '5493773';
+      document.getElementById('pac-os').value = '';
+      document.getElementById('pac-afiliado').value = '';
+      document.getElementById('pac-alergias').value = '';
+      document.getElementById('pac-antecedentes').value = '';
+      document.getElementById('modal-paciente').classList.remove('hidden');
+      document.getElementById('modal-paciente').classList.add('flex');
+    }
+
+    function cerrarModalPaciente() {
+      document.getElementById('modal-paciente').classList.add('hidden');
+      document.getElementById('modal-paciente').classList.remove('flex');
+    }
+
+    function guardarPacienteForm(e) {
+      e.preventDefault();
+      const modo = document.getElementById('pac-form-modo').value;
+      const datos = {
+        nombre: document.getElementById('pac-nombre').value.trim(),
+        dni: document.getElementById('pac-dni').value.trim(),
+        fnac: document.getElementById('pac-fnac').value,
+        telefono: document.getElementById('pac-tel').value.trim(),
+        obraSocial: document.getElementById('pac-os').value.trim(),
+        afiliado: document.getElementById('pac-afiliado').value.trim(),
+        alergias: document.getElementById('pac-alergias').value.trim(),
+        antecedentes: document.getElementById('pac-antecedentes').value.trim()
+      };
+
+      if (modo === 'nuevo') {
+        const nuevoId = 'pac-' + Date.now();
+        db.patients.push({
+          id: nuevoId,
+          ...datos,
+          odonto1: {},
+          odonto2: {},
+          odonto2Fecha: hoyISO(),
+          evoluciones: [],
+          estudios: [],
+          presupuesto: [],
+          descuentoOS: 0,
+          pagos: []
+        });
+        db.activePatientId = nuevoId;
+      } else {
+        const p = getPacienteActivo();
+        Object.assign(p, datos);
+      }
+
+      guardarDB();
+      cerrarModalPaciente();
+      renderizarTodo();
+    }
+
+    // ==================== MÓDULO 2: AGENDA DE TURNOS (60M) ====================
+    function inicializarAgenda() {
+      const selHora = document.getElementById('agenda-hora-nueva');
+      let opts = '';
+      for (let h = 8; h <= 20; h++) {
+        const hh = String(h).padStart(2, '0') + ':00';
+        opts += `<option value="${hh}">${hh} hs</option>`;
+      }
+      selHora.innerHTML = opts;
+      document.getElementById('agenda-fecha-seleccionada').value = hoyISO();
+    }
+
+    function cambiarVistaAgenda(vista) {
+      const diaria = document.getElementById('agenda-vista-diaria');
+      const mensual = document.getElementById('agenda-vista-mensual');
+      const bD = document.getElementById('btn-agenda-diaria');
+      const bM = document.getElementById('btn-agenda-mensual');
+      if (vista === 'mensual') {
+        diaria.classList.add('hidden');
+        mensual.classList.remove('hidden');
+        bM.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#061952] text-white';
+        bD.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+        renderizarCalendarioMensual();
+      } else {
+        mensual.classList.add('hidden');
+        diaria.classList.remove('hidden');
+        bD.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[#061952] text-white';
+        bM.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      }
+    }
+
+    function actualizarCountdowns() {
+      const cont = document.getElementById('countdown-cards');
+      if (!cont) return;
+      const hoy = hoyISO();
+      const ahora = new Date();
+      const turnosHoy = db.turnos
+        .filter(t => t.fecha === hoy && t.estado !== 'Atendido')
+        .sort((a, b) => a.hora.localeCompare(b.hora))
+        .slice(0, 3);
+
+      if (turnosHoy.length === 0) {
+        cont.innerHTML = `<div class="col-span-full text-xs text-slate-400 bg-slate-50 p-4 rounded-xl border border-slate-100">No quedan turnos pendientes para hoy (${hoy}).</div>`;
+        return;
+      }
+
+      cont.innerHTML = turnosHoy.map(t => {
+        const pac = db.patients.find(p => p.id === t.pacienteId) || { nombre: 'Paciente' };
+        const [hh, mm] = t.hora.split(':').map(Number);
+        const target = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), hh, mm, 0);
+        const diffMs = target - ahora;
+        let timerText = '';
+        if (diffMs <= 0) {
+          timerText = 'EN CURSO / EN SALA';
+        } else {
+          const totalSec = Math.floor(diffMs / 1000);
+          const mins = Math.floor(totalSec / 60);
+          const secs = totalSec % 60;
+          timerText = `Faltan ${mins}m ${String(secs).padStart(2, '0')}s`;
+        }
+
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <span class="bg-[#061952] text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">${t.hora} hs</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${t.estado}</span>
+            </div>
+            <div class="mt-2">
+              <p class="font-bold text-slate-800 text-sm">${pac.nombre}</p>
+              <p class="text-xs text-slate-500">${t.motivo || 'Consulta odontológica'}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200 font-mono text-xs font-extrabold text-emerald-700">
+              <i class="fas fa-clock mr-1"></i> ${timerText}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarAgenda() {
+      const selPac = document.getElementById('agenda-paciente-nuevo');
+      selPac.innerHTML = db.patients.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+
+      const fecha = document.getElementById('agenda-fecha-seleccionada').value || hoyISO();
+      const grilla = document.getElementById('agenda-grilla-horas');
+      const estadosColores = {
+        'Confirmado': 'bg-blue-100 text-blue-800',
+        'Pendiente': 'bg-amber-100 text-amber-800',
+        'En Sala': 'bg-emerald-100 text-emerald-800',
+        'Atendido': 'bg-slate-200 text-slate-600'
+      };
+
+      let html = '';
+      for (let h = 8; h <= 20; h++) {
+        const horaStr = String(h).padStart(2, '0') + ':00';
+        const turno = db.turnos.find(t => t.fecha === fecha && t.hora === horaStr);
+        if (turno) {
+          const pac = db.patients.find(p => p.id === turno.pacienteId) || { nombre: 'Paciente' };
+          html += `
+            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-blue-50/40">
+              <div class="flex items-center gap-4">
+                <span class="font-mono font-extrabold text-sm text-[#061952] w-16">${horaStr}</span>
+                <div>
+                  <p class="font-bold text-sm text-slate-900">${pac.nombre}</p>
+                  <p class="text-xs text-slate-500">${turno.motivo || 'Bloque clínico 60 min'}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="cambiarEstadoTurno('${turno.id}', this.value)" class="text-xs font-bold rounded-lg px-2.5 py-1.5 border border-slate-300 ${estadosColores[turno.estado] || ''}">
+                  <option value="Confirmado" ${turno.estado === 'Confirmado' ? 'selected' : ''}>Confirmado</option>
+                  <option value="Pendiente" ${turno.estado === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                  <option value="En Sala" ${turno.estado === 'En Sala' ? 'selected' : ''}>En Sala</option>
+                  <option value="Atendido" ${turno.estado === 'Atendido' ? 'selected' : ''}>Atendido</option>
+                </select>
+                <button onclick="reprogramarTurno('${turno.id}')" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold hover:bg-slate-100" title="Reprogramar">
+                  <i class="fas fa-calendar-alt"></i>
+                </button>
+                <button onclick="eliminarTurno('${turno.id}')" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50" title="Cancelar">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="px-4 py-3 flex items-center justify-between hover:bg-slate-50">
+              <div class="flex items-center gap-4">
+                <span class="font-mono font-bold text-xs text-slate-400 w-16">${horaStr}</span>
+                <span class="text-xs text-slate-400 italic">Bloque disponible (60 min)</span>
+              </div>
+              <button onclick="preseleccionarHora('${horaStr}')" class="text-[11px] font-bold text-[#061952] hover:underline">
+                + Asignar turno
+              </button>
+            </div>
+          `;
+        }
+      }
+      grilla.innerHTML = html;
+      actualizarCountdowns();
+    }
+
+    function preseleccionarHora(horaStr) {
+      document.getElementById('agenda-hora-nueva').value = horaStr;
+      document.getElementById('agenda-motivo-nuevo').focus();
+    }
+
+    function agendarTurno() {
+      const fecha = document.getElementById('agenda-fecha-seleccionada').value || hoyISO();
+      const hora = document.getElementById('agenda-hora-nueva').value;
+      const pacienteId = document.getElementById('agenda-paciente-nuevo').value;
+      const motivo = document.getElementById('agenda-motivo-nuevo').value.trim();
+
+      if (db.turnos.some(t => t.fecha === fecha && t.hora === hora)) {
+        alert('Ese bloque de 60 minutos ya está ocupado.');
+        return;
+      }
+
+      db.turnos.push({
+        id: 't-' + Date.now(),
+        fecha,
+        hora,
+        pacienteId,
+        motivo: motivo || 'Atención odontológica',
+        estado: 'Confirmado'
+      });
+      document.getElementById('agenda-motivo-nuevo').value = '';
+      guardarDB();
+      renderizarAgenda();
+    }
+
+    function cambiarEstadoTurno(id, estado) {
+      const t = db.turnos.find(x => x.id === id);
+      if (t) t.estado = estado;
+      guardarDB();
+      renderizarAgenda();
+    }
+
+    function reprogramarTurno(id) {
+      const t = db.turnos.find(x => x.id === id);
+      if (!t) return;
+      const nuevaFecha = prompt('Nueva fecha (AAAA-MM-DD):', t.fecha);
+      const nuevaHora = prompt('Nuevo horario (08:00 a 20:00):', t.hora);
+      if (nuevaFecha && nuevaHora) {
+        t.fecha = nuevaFecha;
+        t.hora = nuevaHora;
+        guardarDB();
+        renderizarAgenda();
+      }
+    }
+
+    function eliminarTurno(id) {
+      db.turnos = db.turnos.filter(x => x.id !== id);
+      guardarDB();
+      renderizarAgenda();
+    }
+
+    function navegarMes(delta) {
+      mesCalendarioActual.setMonth(mesCalendarioActual.getMonth() + delta);
+      renderizarCalendarioMensual();
+    }
+
+    function renderizarCalendarioMensual() {
+      const year = mesCalendarioActual.getFullYear();
+      const month = mesCalendarioActual.getMonth();
+      document.getElementById('calendario-mes-titulo').textContent = mesCalendarioActual.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+
+      const primerDia = new Date(year, month, 1).getDay();
+      const diasEnMes = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('calendario-dias-grid');
+      let cells = '';
+
+      for (let i = 0; i < primerDia; i++) {
+        cells += `<div></div>`;
+      }
+      for (let d = 1; d <= diasEnMes; d++) {
+        const fechaStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const count = db.turnos.filter(t => t.fecha === fechaStr).length;
+        cells += `
+          <button onclick="seleccionarDiaDesdeCalendario('${fechaStr}')" class="p-2.5 rounded-xl border border-slate-200 hover:border-[#061952] text-left transition flex flex-col justify-between min-h-[64px] bg-slate-50/60">
+            <span class="text-xs font-bold text-slate-800">${d}</span>
+            ${count > 0 ? `<span class="text-[10px] font-bold bg-[#061952] text-white px-1.5 py-0.5 rounded">${count} turno(s)</span>` : ''}
+          </button>
+        `;
+      }
+      grid.innerHTML = cells;
+    }
+
+    function seleccionarDiaDesdeCalendario(fechaStr) {
+      document.getElementById('agenda-fecha-seleccionada').value = fechaStr;
+      cambiarVistaAgenda('diaria');
+      renderizarAgenda();
+    }
+
+    // ==================== MÓDULO 3: WHATSAPP ====================
+    function renderizarWhatsApp() {
+      const p = getPacienteActivo();
+      document.getElementById('wa-paciente-nombre').value = p.nombre;
+      document.getElementById('wa-telefono').value = p.telefono || '';
+      if (!document.getElementById('wa-mensaje').value) {
+        aplicarPlantillaWA('recordatorio');
+      }
+
+      const hist = document.getElementById('wa-historial-lista');
+      if (!db.whatsappHistorial || db.whatsappHistorial.length === 0) {
+        hist.innerHTML = `<p class="text-xs text-slate-400 italic">Aún no se registraron envíos de WhatsApp.</p>`;
+      } else {
+        hist.innerHTML = db.whatsappHistorial.map(m => `
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex justify-between font-bold text-slate-700">
+              <span>${m.paciente}</span>
+              <span class="text-[10px] text-slate-400">${m.fechaHora}</span>
+            </div>
+            <p class="text-slate-600 line-clamp-3">${m.texto}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function aplicarPlantillaWA(tipo) {
+      const p = getPacienteActivo();
+      const proxTurno = db.turnos.find(t => t.pacienteId === p.id && t.fecha >= hoyISO());
+      const fechaT = proxTurno ? `${proxTurno.fecha} a las ${proxTurno.hora} hs` : '[Fecha y Hora]';
+      const totales = calcularTotalesFinancieros(p);
+
+      const plantillas = {
+        recordatorio: `Hola ${p.nombre}, te recordamos tu turno en el Consultorio Odontológico Dr. Fernando Cenoz (MP 815) el día ${fechaT}, en José María Gómez 765, Mercedes, Corrientes. ¡Te esperamos!`,
+        confirmacion: `Hola ${p.nombre}, nos comunicamos del Consultorio del Dr. Fernando Cenoz para confirmar tu asistencia al turno programado para el ${fechaT}. Por favor respondé SÍ para confirmar.`,
+        presupuesto: `Hola ${p.nombre}, te compartimos el resumen de tu presupuesto odontológico en el Consultorio Dr. Fernando Cenoz:
+• Total estimado (con desc. OS): ${formatoARS(totales.totalConDescuento)}
+• Abonado: ${formatoARS(totales.abonado)}
+• Saldo pendiente: ${formatoARS(totales.saldo)}
+Cualquier consulta estamos a disposición.`,
+        postop: `Hola ${p.nombre}, indicaciones post-operatorias del Dr. Fernando Cenoz (MP 815):
+1. Mantener gasa compresiva 30 min si hubo extracción.
+2. Aplicar frío local intermitente las primeras 6 hs.
+3. Dieta blanda y fría/tibia hoy; no fumar ni realizar buches enérgicos por 24 hs.
+Ante cualquier inquietud escribinos por este medio.`
+      };
+      document.getElementById('wa-mensaje').value = plantillas[tipo] || '';
+    }
+
+    function enviarWhatsApp() {
+      const p = getPacienteActivo();
+      const tel = document.getElementById('wa-telefono').value.replace(/\D/g, '');
+      const texto = document.getElementById('wa-mensaje').value.trim();
+      if (!tel || !texto) {
+        alert('Verificá el número de teléfono y el texto del mensaje.');
+        return;
+      }
+
+      db.whatsappHistorial.unshift({
+        id: 'wa-' + Date.now(),
+        paciente: p.nombre,
+        telefono: tel,
+        texto,
+        fechaHora: new Date().toLocaleString('es-AR')
+      });
+      guardarDB();
+      renderizarWhatsApp();
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`, '_blank');
+    }
+
+    // ==================== MÓDULO 4: REPOSITORIO 3D Y ESTUDIOS PESADOS ====================
+    function filtrarRepositorio(cat) {
+      filtroRepoCat = cat;
+      document.querySelectorAll('.repo-filtro-btn').forEach(btn => {
+        btn.className = btn.dataset.cat === cat
+          ? 'repo-filtro-btn bg-[#061952] text-white px-4 py-2 rounded-xl text-xs font-bold transition'
+          : 'repo-filtro-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold transition';
+      });
+      renderizarRepositorio();
+    }
+
+    function renderizarRepositorio() {
+      const p = getPacienteActivo();
+      document.getElementById('repo-paciente-nombre').textContent = p.nombre;
+      const estudios = p.estudios || [];
+
+      const totalMB = estudios.reduce((acc, x) => acc + Number(x.tamanoMB || 0), 0);
+      const pct = Math.min(100, Math.max(1, (totalMB / 102400) * 100)).toFixed(2);
+      document.getElementById('repo-storage-text').textContent = `${totalMB.toFixed(1)} MB / 100 GB`;
+      document.getElementById('repo-storage-bar').style.width = `${pct}%`;
+      document.getElementById('repo-count-text').textContent = `${estudios.length} estudio(s) con respaldo certificado a 15+ años`;
+
+      const query = (document.getElementById('repo-buscador')?.value || '').toLowerCase();
+      const filtrados = estudios.filter(e => {
+        const okCat = filtroRepoCat === 'TODOS' || e.categoria === filtroRepoCat;
+        const okTxt = e.titulo.toLowerCase().includes(query) || (e.obs || '').toLowerCase().includes(query);
+        return okCat && okTxt;
+      });
+
+      const galeria = document.getElementById('repo-galeria');
+      if (filtrados.length === 0) {
+        galeria.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-400 text-xs">No hay estudios registrados en esta categoría para ${p.nombre}.</div>`;
+        return;
+      }
+
+      const badges = {
+        '3D': { label: 'Escaneo 3D / CBCT', cls: 'bg-indigo-100 text-indigo-800', icon: 'fa-cube' },
+        'RX': { label: 'Radiografía', cls: 'bg-amber-100 text-amber-800', icon: 'fa-x-ray' },
+        'FOTO': { label: 'Fotografía Clínica', cls: 'bg-sky-100 text-sky-800', icon: 'fa-camera' }
+      };
+
+      galeria.innerHTML = filtrados.map(item => {
+        const b = badges[item.categoria] || badges['3D'];
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-40 bg-slate-900 relative flex items-center justify-center overflow-hidden cursor-pointer" onclick="abrirVisorRepo('${item.id}')">
+                ${item.preview
+                  ? `<img src="${item.preview}" class="w-full h-full object-cover opacity-90 hover:scale-105 transition" />`
+                  : `<div class="text-center text-slate-300">
+                       <i class="fas ${b.icon} text-4xl text-blue-400 mb-2"></i>
+                       <p class="text-[11px] font-bold uppercase">${item.tamanoMB} MB</p>
+                     </div>`
+                }
+                <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-lg ${b.cls}">${b.label}</span>
+                <span class="absolute bottom-2 right-2 bg-emerald-900/90 text-emerald-200 text-[10px] px-2 py-0.5 rounded font-semibold">
+                  <i class="fas fa-lock mr-1"></i>Retención hasta ${item.vencimiento || '2041'}
+                </span>
+              </div>
+              <div class="p-4">
+                <h4 class="font-bold text-slate-800 text-sm line-clamp-1">${item.titulo}</h4>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${item.obs || 'Sin observaciones adicionales.'}</p>
+              </div>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-400"><i class="far fa-calendar-alt mr-1"></i>${item.fecha}</span>
+              <button onclick="abrirVisorRepo('${item.id}')" class="text-[#061952] font-bold hover:underline">
+                Ver / Editar <i class="fas fa-arrow-right ml-1"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirModalSubidaRepo() {
+      document.getElementById('form-repo-subida').reset();
+      document.getElementById('repo-progreso-box').classList.add('hidden');
+      document.getElementById('btn-confirmar-subida').disabled = false;
+      document.getElementById('modal-repo-subida').classList.remove('hidden');
+      document.getElementById('modal-repo-subida').classList.add('flex');
+    }
+
+    function cerrarModalSubidaRepo() {
+      document.getElementById('modal-repo-subida').classList.add('hidden');
+      document.getElementById('modal-repo-subida').classList.remove('flex');
+    }
+
+    function iniciarSubidaSimulada(e) {
+      e.preventDefault();
+      const titulo = document.getElementById('repo-titulo').value.trim();
+      const categoria = document.getElementById('repo-categoria').value;
+      const tamanoMB = parseFloat(document.getElementById('repo-tamano').value) || 10;
+      const driveUrl = document.getElementById('repo-drive-url').value.trim();
+      const obs = document.getElementById('repo-obs').value.trim();
+      const fileInput = document.getElementById('repo-archivo-preview');
+
+      const box = document.getElementById('repo-progreso-box');
+      const barra = document.getElementById('repo-progreso-barra');
+      const pct = document.getElementById('repo-progreso-porcentaje');
+      const btn = document.getElementById('btn-confirmar-subida');
+
+      box.classList.remove('hidden');
+      btn.disabled = true;
+
+      const completar = (previewUrl) => {
+        let prog = 0;
+        const timer = setInterval(() => {
+          prog += Math.floor(Math.random() * 20) + 15;
+          if (prog >= 100) {
+            prog = 100;
+            clearInterval(timer);
+            barra.style.width = '100%';
+            pct.textContent = '100%';
+
+            const hoy = new Date();
+            const fStr = hoyISO();
+            const vStr = `${hoy.getFullYear() + 15}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+
+            const p = getPacienteActivo();
+            if (!p.estudios) p.estudios = [];
+            p.estudios.unshift({
+              id: 'est-' + Date.now(),
+              titulo,
+              categoria,
+              tamanoMB,
+              fecha: fStr,
+              vencimiento: vStr,
+              obs,
+              driveUrl,
+              preview: previewUrl || ''
+            });
+            guardarDB();
+            renderizarRepositorio();
+            setTimeout(() => cerrarModalSubidaRepo(), 350);
+          } else {
+            barra.style.width = prog + '%';
+            pct.textContent = prog + '%';
+          }
+        }, 120);
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = ev => completar(ev.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        completar('');
+      }
+    }
+
+    function abrirVisorRepo(id) {
+      const p = getPacienteActivo();
+      const item = (p.estudios || []).find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('visor-id').value = item.id;
+      document.getElementById('visor-badge').textContent = `${item.categoria} • ${item.tamanoMB} MB`;
+      document.getElementById('visor-titulo-header').textContent = item.titulo;
+      document.getElementById('visor-edit-titulo').value = item.titulo;
+      document.getElementById('visor-edit-drive').value = item.driveUrl || '';
+      document.getElementById('visor-edit-obs').value = item.obs || '';
+      document.getElementById('visor-meta-fecha').textContent = `Archivado: ${item.fecha} • Retención Ley 26.529 hasta ${item.vencimiento}`;
+
+      const btnDrive = document.getElementById('visor-btn-abrir-drive');
+      if (item.driveUrl) {
+        btnDrive.href = item.driveUrl;
+        btnDrive.classList.remove('hidden');
+        btnDrive.classList.add('flex');
+      } else {
+        btnDrive.classList.add('hidden');
+        btnDrive.classList.remove('flex');
+      }
+
+      const img = document.getElementById('visor-imagen');
+      const ph = document.getElementById('visor-placeholder-3d');
+      if (item.preview) {
+        img.src = item.preview;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+        document.getElementById('visor-peso-tag').textContent = `${item.tamanoMB} MB • Retención garantizada 15+ años`;
+      }
+
+      document.getElementById('modal-repo-visor').classList.remove('hidden');
+      document.getElementById('modal-repo-visor').classList.add('flex');
+    }
+
+    function cerrarVisorRepo() {
+      document.getElementById('modal-repo-visor').classList.add('hidden');
+      document.getElementById('modal-repo-visor').classList.remove('flex');
+    }
+
+    function guardarEdicionVisor() {
+      const p = getPacienteActivo();
+      const id = document.getElementById('visor-id').value;
+      const item = (p.estudios || []).find(x => x.id === id);
+      if (item) {
+        item.titulo = document.getElementById('visor-edit-titulo').value.trim();
+        item.driveUrl = document.getElementById('visor-edit-drive').value.trim();
+        item.obs = document.getElementById('visor-edit-obs').value.trim();
+        guardarDB();
+        renderizarRepositorio();
+      }
+      cerrarVisorRepo();
+    }
+
+    function eliminarEstudioRepo() {
+      const p = getPacienteActivo();
+      const id = document.getElementById('visor-id').value;
+      p.estudios = (p.estudios || []).filter(x => x.id !== id);
+      guardarDB();
+      renderizarRepositorio();
+      cerrarVisorRepo();
+    }
+
+    // ==================== MÓDULO 5: PRESUPUESTOS Y FACTURACIÓN (ARS $) ====================
+    function calcularTotalesFinancieros(p) {
+      const subtotal = (p.presupuesto || []).reduce((acc, item) => acc + Number(item.valor || 0), 0);
+      const pct = Number(p.descuentoOS || 0);
+      const descuentoMonto = Math.round(subtotal * (pct / 100));
+      const totalConDescuento = Math.max(0, subtotal - descuentoMonto);
+      const abonado = (p.pagos || []).reduce((acc, pg) => acc + Number(pg.monto || 0), 0);
+      const saldo = Math.max(0, totalConDescuento - abonado);
+      return { subtotal, pct, descuentoMonto, totalConDescuento, abonado, saldo };
+    }
+
+    function renderizarFacturacion() {
+      const p = getPacienteActivo();
+      const tot = calcularTotalesFinancieros(p);
+
+      document.getElementById('fin-subtotal').textContent = formatoARS(tot.subtotal);
+      document.getElementById('fin-descuento-pct').value = tot.pct;
+      document.getElementById('fin-descuento-monto').textContent = '- ' + formatoARS(tot.descuentoMonto);
+      document.getElementById('fin-abonado').textContent = formatoARS(tot.abonado);
+      document.getElementById('fin-saldo').textContent = formatoARS(tot.saldo);
+
+      const tbody = document.getElementById('tabla-presupuesto-body');
+      if (!p.presupuesto || p.presupuesto.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">No hay prácticas cargadas en el presupuesto. Importalas desde los odontogramas o agregalas manualmente.</td></tr>`;
+      } else {
+        tbody.innerHTML = p.presupuesto.map(item => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 text-slate-500">${item.origen}</td>
+            <td class="p-3 font-bold text-slate-800">${item.pieza || '—'}</td>
+            <td class="p-3 font-semibold text-slate-800">${item.practica}</td>
+            <td class="p-3 text-right font-extrabold text-slate-900">${formatoARS(item.valor)}</td>
+            <td class="p-3 text-center no-print space-x-2">
+              <button onclick="editarItemPresupuesto('${item.id}')" class="text-blue-700 hover:underline"><i class="fas fa-edit"></i></button>
+              <button onclick="eliminarItemPresupuesto('${item.id}')" class="text-red-600 hover:underline"><i class="fas fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const listaPagos = document.getElementById('lista-pagos-paciente');
+      if (!p.pagos || p.pagos.length === 0) {
+        listaPagos.innerHTML = `<p class="text-slate-400 italic">Sin pagos registrados.</p>`;
+      } else {
+        listaPagos.innerHTML = p.pagos.map(pg => `
+          <div class="flex justify-between items-center bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2">
+            <span><strong>${pg.fecha}</strong> • ${pg.medio} ${pg.nota ? `(${pg.nota})` : ''}</span>
+            <strong class="text-emerald-800">${formatoARS(pg.monto)}</strong>
+          </div>
+        `).join('');
+      }
+
+      // Preparar área de impresión
+      document.getElementById('print-fecha').textContent = `Fecha: ${hoyISO()}`;
+      document.getElementById('print-detalle-paciente').innerHTML = `
+        <strong>Paciente:</strong> ${p.nombre} &nbsp;|&nbsp; <strong>DNI:</strong> ${p.dni} &nbsp;|&nbsp; <strong>Obra Social:</strong> ${p.obraSocial || 'Particular'}
+      `;
+      document.getElementById('print-detalle-tabla').innerHTML = `
+        <table class="w-full border-collapse border border-slate-300">
+          <thead><tr class="bg-slate-100"><th class="border border-slate-300 p-2 text-left">Pieza</th><th class="border border-slate-300 p-2 text-left">Práctica</th><th class="border border-slate-300 p-2 text-right">Arancel</th></tr></thead>
+          <tbody>
+            ${(p.presupuesto || []).map(i => `<tr><td class="border border-slate-300 p-2">${i.pieza || '—'}</td><td class="border border-slate-300 p-2">${i.practica}</td><td class="border border-slate-300 p-2 text-right">${formatoARS(i.valor)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      document.getElementById('print-totales').innerHTML = `
+        <p>Subtotal: ${formatoARS(tot.subtotal)}</p>
+        <p>Descuento Obra Social (${tot.pct}%): - ${formatoARS(tot.descuentoMonto)}</p>
+        <p>Total Abonado: ${formatoARS(tot.abonado)}</p>
+        <p class="text-base mt-1">Saldo Pendiente: ${formatoARS(tot.saldo)}</p>
+      `;
+    }
+
+    function actualizarDescuentoOS(pct) {
+      const p = getPacienteActivo();
+      p.descuentoOS = Math.min(100, Math.max(0, Number(pct) || 0));
+      guardarDB();
+      renderizarFacturacion();
+    }
+
+    function agregarItemPresupuesto(e) {
+      e.preventDefault();
+      const p = getPacienteActivo();
+      p.presupuesto.push({
+        id: 'pr-' + Date.now(),
+        origen: 'Carga Manual',
+        pieza: document.getElementById('pres-pieza').value.trim(),
+        practica: document.getElementById('pres-practica').value.trim(),
+        valor: Number(document.getElementById('pres-valor').value) || 0
+      });
+      document.getElementById('pres-pieza').value = '';
+      document.getElementById('pres-practica').value = '';
+      document.getElementById('pres-valor').value = '';
+      guardarDB();
+      renderizarFacturacion();
+    }
+
+    function editarItemPresupuesto(id) {
+      const p = getPacienteActivo();
+      const item = p.presupuesto.find(x => x.id === id);
+      if (!item) return;
+      const nuevoValor = prompt(`Editar arancel en ARS $ para "${item.practica}":`, item.valor);
+      if (nuevoValor !== null && !isNaN(Number(nuevoValor))) {
+        item.valor = Number(nuevoValor);
+        guardarDB();
+        renderizarFacturacion();
+      }
+    }
+
+    function eliminarItemPresupuesto(id) {
+      const p = getPacienteActivo();
+      p.presupuesto = p.presupuesto.filter(x => x.id !== id);
+      guardarDB();
+      renderizarFacturacion();
+    }
+
+    function abrirModalPago() {
+      document.getElementById('pago-monto').value = '';
+      document.getElementById('pago-nota').value = '';
+      document.getElementById('modal-pago').classList.remove('hidden');
+      document.getElementById('modal-pago').classList.add('flex');
+    }
+
+    function cerrarModalPago() {
+      document.getElementById('modal-pago').classList.add('hidden');
+      document.getElementById('modal-pago').classList.remove('flex');
+    }
+
+    function registrarPago(e) {
+      e.preventDefault();
+      const p = getPacienteActivo();
+      p.pagos.push({
+        id: 'pg-' + Date.now(),
+        fecha: hoyISO(),
+        monto: Number(document.getElementById('pago-monto').value) || 0,
+        medio: document.getElementById('pago-medio').value,
+        nota: document.getElementById('pago-nota').value.trim()
+      });
+      guardarDB();
+      cerrarModalPago();
+      renderizarFacturacion();
+    }
+
+    function enviarPresupuestoPorWA() {
+      cambiarModulo('whatsapp');
+      aplicarPlantillaWA('presupuesto');
+    }
+
+    // Exportar / Importar Respaldo JSON
+    function exportarRespaldoJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Respaldo_Consultorio_Cenoz_${hoyISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarRespaldoJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.patients) {
+            db = parsed;
+            guardarDB();
+            renderizarTodo();
+            alert('Base clínica restaurada correctamente.');
+          }
+        } catch (err) {
+          alert('El archivo seleccionado no es un respaldo JSON válido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderizarTodo() {
+      filtrarSelectorPacientes();
+      renderizarHistoriaClinica();
+      renderizarAgenda();
+      renderizarWhatsApp();
+      renderizarRepositorio();
+      renderizarFacturacion();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      inicializarAgenda();
+      actualizarReloj();
+      setInterval(actualizarReloj, 1000);
+      renderizarTodo();
+    });
+  </script>
+</body>
+</html>
